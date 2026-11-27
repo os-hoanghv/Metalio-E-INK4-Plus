@@ -40,8 +40,7 @@ file(GLOB APP_STORE_SRCS "${CMAKE_CURRENT_SOURCE_DIR}/app_store/*.cc"
     "${CMAKE_CURRENT_SOURCE_DIR}/display/screen/app_store_screen/*.cc")
 
 file(GLOB HOME_SCREEN_SRCS
-    "${CMAKE_CURRENT_SOURCE_DIR}/display/screen/home_screen/*.cc"
-    "${CMAKE_CURRENT_SOURCE_DIR}/display/screen/home_screen/pixel/*.cc"
+    "${CMAKE_CURRENT_SOURCE_DIR}/display/screen/home_screen/home_screen.cc"
 )
 
 # Settings sources include manual log upload and its UI.
@@ -180,6 +179,8 @@ idf_component_register(
         "audio/audio_service.cc"
         "audio/audio_service_capture.cc"
         "display/ui_qrcode.cc"
+        "display/ui/ui_theme.cc"
+        "display/ui/ui_bottom_nav.cc"
         "audio/processors/audio_debugger.cc"
         ${AUDIO_PROCESSOR_SRCS}
         ${WAKE_WORD_SRCS}
@@ -214,6 +215,7 @@ idf_component_register(
         "protocols"
         "reader"
         "display"
+        "display/ui"
         "display/a2ui"
         "display/epd_font24"
         "display/font"

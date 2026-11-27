@@ -1,0 +1,262 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_tab" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "on-background": "#1b1c1a", "on-surface": "#1b1c1a", "inverse-on-surface": "#f2f1ed", "background": "#faf9f5", "inverse-primary": "#c8c6c5", "surface-container-high": "#e9e8e4", "primary-container": "#1c1b1b", "on-primary": "#ffffff", "on-tertiary": "#ffffff", "surface-dim": "#dbdad6", "error": "#ba1a1a", "on-primary-fixed": "#1c1b1b", "surface-container": "#efeeea", "error-container": "#ffdad6", "on-secondary-fixed-variant": "#464747", "surface-tint": "#5f5e5e", "surface-variant": "#e3e2df", "tertiary": "#000000", "primary-fixed-dim": "#c8c6c5", "on-tertiary-container": "#868381", "secondary-fixed-dim": "#c8c6c6", "on-secondary": "#ffffff", "on-primary-fixed-variant": "#474646", "secondary-container": "#e4e2e2", "on-primary-container": "#858383", "inverse-surface": "#30312e", "surface": "#faf9f5", "on-tertiary-fixed": "#1d1b1a", "tertiary-fixed-dim": "#cac6c3", "on-secondary-container": "#646464", "on-secondary-fixed": "#1b1c1c", "secondary": "#5e5e5e", "surface-container-highest": "#e3e2df", "tertiary-container": "#1d1b1a", "outline": "#747878", "on-error-container": "#93000a", "surface-container-low": "#f5f4f0", "on-surface-variant": "#444748", "outline-variant": "#c4c7c7", "surface-container-lowest": "#ffffff", "tertiary-fixed": "#e6e1df", "primary": "#000000", "secondary-fixed": "#e4e2e2", "on-tertiary-fixed-variant": "#484645", "on-error": "#ffffff", "primary-fixed": "#e5e2e1", "surface-bright": "#faf9f5" }, borderRadius: { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, spacing: { "space-xs": "0.25rem", "space-md": "0.75rem", "space-xl": "1.5rem", "space-sm": "0.5rem", "gutter": "0.5rem", "margin": "1rem", "space-lg": "1rem" }, fontFamily: { "body-ui": ["Inter"], "headline-md": ["Inter"], "body-reading-lg": ["Literata"], "headline-sm": ["Inter"], "body-reading": ["Literata"], "label-md": ["Inter"], "label-lg": ["Inter"], "label-sm": ["Inter"], "headline-lg": ["Inter"] }, fontSize: { "body-ui": ["15px", { "lineHeight": "21px", "fontWeight": "400" }], "headline-md": ["20px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "body-reading-lg": ["20px", { "lineHeight": "32px", "fontWeight": "400" }], "headline-sm": ["17px", { "lineHeight": "22px", "fontWeight": "600" }], "body-reading": ["17px", { "lineHeight": "27px", "fontWeight": "400" }], "label-md": ["13px", { "lineHeight": "18px", "fontWeight": "600" }], "label-lg": ["15px", { "lineHeight": "20px", "fontWeight": "600" }], "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "headline-lg": ["24px", { "lineHeight": "30px", "letterSpacing": "-0.02em", "fontWeight": "700" }] } } } };</script><style>@layer base{html,body{width:100vw;height:100vh;margin:0;padding:0;overflow:hidden;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}}::-webkit-scrollbar{display:none;}</style></head><body class="bg-surface font-body-ui text-body-ui text-on-surface flex flex-col h-screen w-screen overflow-hidden justify-between select-none"><header class="w-full shrink-0 pt-safe bg-surface border-b border-outline-variant/30"><div class="px-margin flex flex-col justify-between pt-1 pb-2"><div class="flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant mb-1"><span class="tracking-tight font-medium" id="system-time">10:42 SA</span><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[16px]">wifi</span><span class="material-symbols-outlined text-[16px]">battery_charging_full</span><span class="font-medium">88%</span></div></div><div class="flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-xs min-w-0"><button class="flex items-center text-on-surface font-semibold text-[15px] active:bg-surface-variant py-0.5 shrink-0 rounded-xl"><span class="material-symbols-outlined text-[20px]">chevron_left</span><span>Chế độ đọc</span></button><span class="text-outline-variant/60 text-[14px]">/</span><h1 class="font-headline-sm text-headline-sm text-on-surface font-bold truncate">Thanh trạng thái đầu trang</h1></div></div></div></header><main class="flex-1 px-margin py-2 flex flex-col justify-between overflow-hidden bg-surface"><div class="flex flex-col w-full h-full justify-between gap-y-2 select-none overflow-hidden"><div class="flex flex-col gap-y-2 flex-1 overflow-hidden"><!-- Live Preview Box (Khung mô phỏng mép đỉnh trang sách E-Ink) --><div class="bg-surface-container-lowest rounded-xl border border-outline-variant/40 p-2 shadow-xs flex flex-col gap-1.5 shrink-0"><div class="flex items-center justify-between"><span class="font-label-sm text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">preview</span>Mô phỏng mép đỉnh trang sách</span><span class="text-[11px] text-on-surface-variant font-medium">Tỷ lệ 1:1</span></div><div class="bg-surface border border-dashed border-outline-variant/60 rounded p-1.5 flex flex-col gap-1 min-h-[56px] justify-center transition-all duration-150" id="preview-container"><!-- Active Status Bar Row --><div class="flex items-center justify-between font-body-ui text-on-surface px-1 py-1 pb-1.5 border-b border-outline-variant/30 transition-all duration-150 text-[11px]" id="preview-bar"><span class="font-medium text-left min-w-[50px] transition-all" id="preview-left" style="visibility: visible;">10:42</span><span class="truncate max-w-[140px] font-medium text-center flex-1 px-1 pb-0.5 transition-all" id="preview-center" style="visibility: visible;">Chiến Binh Cầu Vồng</span><span class="flex items-center justify-end gap-0.5 shrink-0 min-w-[50px] transition-all" id="preview-right" style="visibility: visible;"><span class="text-[10px] font-medium" id="preview-right-text">88%</span><span class="material-symbols-outlined text-[13px]" id="preview-right-icon">battery_charging_full</span></span></div><!-- Disabled Message (Shown when Master Toggle OFF) --><div class="hidden items-center justify-center py-2 text-[11px] font-medium text-on-surface-variant italic gap-1" id="preview-disabled-msg"><span class="material-symbols-outlined text-[14px]">visibility_off</span><span>Thanh trạng thái đang tắt</span></div><div class="text-[10px] text-on-surface-variant/70 italic px-1 truncate">Chương IV: Những đứa trẻ trường Muhammadiyah...</div></div></div><!-- Master Toggle Card --><div class="bg-surface-container-lowest rounded-xl border border-outline-variant/30 px-3 py-2 flex items-center justify-between shadow-xs shrink-0 cursor-pointer select-none" id="master-toggle-row"><div class="flex flex-col"><div class="flex items-center gap-1.5"><span class="font-headline-sm text-[13px] font-bold text-on-surface">Bật thanh trạng thái đầu trang</span></div><span class="font-label-sm text-[11px] text-on-surface-variant" id="master-toggle-desc">Hiển thị thông tin ở mép trên cùng khi đọc</span></div><div class="flex items-center"><button aria-checked="true" class="w-11 h-6 rounded-full border border-primary p-0.5 flex items-center justify-end bg-surface-container-lowest transition-all" id="master-toggle-btn" role="switch" type="button"><span class="w-4 h-4 rounded-full border border-primary bg-primary" id="master-toggle-knob"></span></button></div></div><!-- Config Sections Wrapper (Can be dimmed/disabled when master toggle is off) --><div class="flex flex-col gap-y-2 flex-1 transition-opacity duration-200" id="config-sections"><!-- Vị trí & Nội dung hiển thị 3 khu vực --><div class="bg-surface-container-lowest rounded-xl border border-outline-variant/30 px-3 py-2 flex flex-col gap-1.5 shadow-xs shrink-0"><div class="flex items-center justify-between mb-0.5"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[16px] text-on-surface">view_column</span><span class="font-headline-sm text-[13px] text-on-surface font-semibold tracking-tight">Vị trí &amp; Nội dung hiển thị</span></div><span class="text-[10px] text-on-surface-variant font-medium">3 khu vực</span></div><div class="flex flex-col divide-y divide-outline-variant/30"><!-- Left Area Item --><div class="flex items-center justify-between py-1.5"><div class="flex flex-col"><span class="font-label-md text-[12px] text-on-surface font-medium">Góc trái</span><span class="font-label-sm text-[10px] text-on-surface-variant" id="left-desc-text">Chỉ hiển thị Giờ</span></div><div class="flex items-center gap-2"><span class="text-[11px] font-medium text-on-surface" id="left-toggle-label">Hiện</span><button aria-checked="true" aria-label="Bật tắt hiển thị góc trái" class="w-9 h-5 rounded-full border border-primary p-0.5 flex items-center justify-end bg-surface-container-lowest transition-all cursor-pointer" id="left-toggle-btn" role="switch" type="button"><span class="w-3.5 h-3.5 rounded-full border border-primary bg-primary" id="left-toggle-knob"></span></button></div></div><!-- Center Area Item --><div class="flex items-center justify-between py-1.5"><div class="flex flex-col"><span class="font-label-md text-[12px] text-on-surface font-medium">Giữa</span><span class="font-label-sm text-[10px] text-on-surface-variant">Tên sách / Chương / Giờ</span></div><div class="flex items-center gap-2"><div class="relative flex items-center"><select class="bg-surface-container-lowest border border-outline-variant/60 rounded-lg px-2.5 py-1 pr-6 text-[11px] font-medium text-on-surface focus:outline-none cursor-pointer" id="select-center"><option value="book">Tên sách</option><option value="chapter">Tên chương</option><option value="clock">Đồng hồ</option><option value="none">Không hiện</option></select></div></div></div><!-- Right Area Item --><div class="flex items-center justify-between py-1.5"><div class="flex flex-col"><span class="font-label-md text-[12px] text-on-surface font-medium">Góc phải</span><span class="font-label-sm text-[10px] text-on-surface-variant">Pin / Số trang</span></div><div class="flex items-center gap-2"><div class="relative flex items-center"><select class="bg-surface-container-lowest border border-outline-variant/60 rounded-lg px-2.5 py-1 pr-6 text-[11px] font-medium text-on-surface focus:outline-none cursor-pointer" id="select-right"><option value="battery_percent" selected="">% Pin</option><option value="page_number">Số trang</option><option value="none">Không hiện</option></select></div></div></div></div></div><!-- Tùy chỉnh chi tiết (Format, Cỡ chữ) --><div class="bg-surface-container-lowest rounded-xl border border-outline-variant/30 px-3 py-2 flex flex-col gap-1.5 shadow-xs shrink-0"><div class="flex items-center gap-space-xs mb-0.5"><span class="material-symbols-outlined text-[16px] text-on-surface">tune</span><span class="font-headline-sm text-[13px] text-on-surface font-semibold tracking-tight">Tùy chỉnh định dạng</span></div><div class="flex flex-col divide-y divide-outline-variant/30"><div class="flex items-center justify-between py-1.5"><div class="flex flex-col"><span class="font-label-md text-[12px] text-on-surface font-medium">Định dạng giờ</span><span class="font-label-sm text-[10px] text-on-surface-variant">Kiểu hiển thị thời gian</span></div><div class="flex items-center bg-surface-container-low p-0.5 rounded-lg border border-outline-variant/40 gap-0.5" id="time-format-group"><button class="h-6 px-2 rounded-lg bg-surface-container-lowest text-on-surface font-semibold text-[11px] shadow-xs flex items-center gap-0.5 border border-primary transition-none cursor-pointer" data-time-format="24h" id="btn-time-24" type="button" onclick="if(window.state){state.timeFormat='24h';render();}else{document.getElementById('preview-left').textContent='10:42';this.className='h-6 px-2 rounded-lg bg-surface-container-lowest text-on-surface font-semibold text-[11px] shadow-xs flex items-center gap-0.5 border border-primary transition-none cursor-pointer';document.getElementById('btn-time-12').className='h-6 px-2 rounded-lg text-on-surface-variant text-[11px] font-medium flex items-center justify-center border border-transparent transition-none cursor-pointer';document.getElementById('check-time-24').classList.remove('hidden');document.getElementById('check-time-12').classList.add('hidden');}"><span class="material-symbols-outlined text-[12px]" id="check-time-24">check</span><span>24h</span></button><button class="h-6 px-2 rounded-lg text-on-surface-variant text-[11px] font-medium flex items-center justify-center border border-transparent transition-none cursor-pointer" data-time-format="12h" id="btn-time-12" type="button" onclick="if(window.state){state.timeFormat='12h';render();}else{document.getElementById('preview-left').textContent='10:42 SA';this.className='h-6 px-2 rounded-lg bg-surface-container-lowest text-on-surface font-semibold text-[11px] shadow-xs flex items-center gap-0.5 border border-primary transition-none cursor-pointer';document.getElementById('btn-time-24').className='h-6 px-2 rounded-lg text-on-surface-variant text-[11px] font-medium flex items-center justify-center border border-transparent transition-none cursor-pointer';document.getElementById('check-time-12').classList.remove('hidden');document.getElementById('check-time-24').classList.add('hidden');}"><span class="material-symbols-outlined text-[12px] hidden" id="check-time-12">check</span><span>12h (SA/CH)</span></button></div></div><div class="flex items-center justify-between py-1.5"><div class="flex flex-col"><span class="font-label-md text-[12px] text-on-surface font-medium">Cỡ chữ thanh trạng thái</span><span class="font-label-sm text-[10px] text-on-surface-variant">Độ cao font trên e-ink</span></div><div class="flex items-center bg-surface-container-low p-0.5 rounded-lg border border-outline-variant/40 gap-0.5" id="font-size-group"><button class="h-6 px-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-semibold text-[11px] shadow-xs flex items-center gap-0.5 border border-primary transition-none cursor-pointer" data-size="11px" id="btn-size-sm" type="button" onclick="if(window.state){state.fontSize='11px';render();}else{const bar=document.getElementById('preview-bar');bar.classList.remove('text-[13px]');bar.classList.add('text-[11px]');this.className='h-6 px-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-semibold text-[11px] shadow-xs flex items-center gap-0.5 border border-primary transition-none cursor-pointer';document.getElementById('btn-size-md').className='h-6 px-2.5 rounded-lg text-on-surface-variant text-[11px] font-medium flex items-center justify-center border border-transparent transition-none cursor-pointer';document.getElementById('check-size-sm').classList.remove('hidden');document.getElementById('check-size-md').classList.add('hidden');}"><span class="material-symbols-outlined text-[12px]" id="check-size-sm">check</span><span>Nhỏ (11px)</span></button><button class="h-6 px-2.5 rounded-lg text-on-surface-variant text-[11px] font-medium flex items-center justify-center border border-transparent transition-none cursor-pointer" data-size="13px" id="btn-size-md" type="button" onclick="if(window.state){state.fontSize='13px';render();}else{const bar=document.getElementById('preview-bar');bar.classList.remove('text-[11px]');bar.classList.add('text-[13px]');this.className='h-6 px-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-semibold text-[11px] shadow-xs flex items-center gap-0.5 border border-primary transition-none cursor-pointer';document.getElementById('btn-size-sm').className='h-6 px-2.5 rounded-lg text-on-surface-variant text-[11px] font-medium flex items-center justify-center border border-transparent transition-none cursor-pointer';document.getElementById('check-size-md').classList.remove('hidden');document.getElementById('check-size-sm').classList.add('hidden');}"><span class="material-symbols-outlined text-[12px] hidden" id="check-size-md">check</span><span>Vừa (13px)</span></button></div></div></div></div></div></div><!-- Footer Action Button --><div class="w-full shrink-0 pt-0.5"><button class="w-full h-10 bg-surface-container-lowest active:bg-surface-container-high rounded-xl text-on-surface font-label-md text-label-md flex items-center justify-center gap-2 shadow-xs transition-none border border-primary" id="btn-apply-all" type="button"><span class="material-symbols-outlined text-[18px]" id="save-icon">check_circle</span><span class="font-semibold tracking-tight text-[13px]" id="save-label">Lưu cấu hình thanh trạng thái</span></button></div></div><div class="hidden" id="format-sync-listener" data-initialized="true"></div></main><nav class="w-full shrink-0 pb-safe bg-surface border-t border-outline-variant/30 shadow-[0_-1px_4px_rgba(0,0,0,0.03)]"><div class="flex justify-around items-center h-16 px-space-xs"><a class="flex flex-col items-center justify-center gap-space-xs min-w-[56px] h-16 px-space-xs text-on-surface-variant border-t-2 border-transparent active:bg-surface-variant transition-none" data-path="trang-chu" href="#"><span class="material-symbols-outlined text-[24px]">home</span><span class="text-[13px] font-medium leading-none">Trang chủ</span></a><a class="flex flex-col items-center justify-center gap-space-xs min-w-[56px] h-16 px-space-xs text-on-surface-variant border-t-2 border-transparent active:bg-surface-variant transition-none" data-path="thu-vien" href="#"><svg fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" width="22" xmlns="http://www.w3.org/2000/svg">
+<line stroke-width="1.8" x1="3" x2="21" y1="20" y2="20"></line>
+<line stroke-width="2.2" x1="6.5" x2="6.5" y1="5" y2="20"></line>
+<line stroke-width="2.2" x1="10" x2="10" y1="8.5" y2="20"></line>
+<line stroke-width="2.2" x1="13.5" x2="13.5" y1="6" y2="20"></line>
+<line stroke-width="2.2" x1="17" x2="20" y1="7" y2="20"></line>
+</svg><span class="text-[13px] font-medium leading-none">Thư viện</span></a><a class="flex flex-col items-center justify-center gap-space-xs min-w-[56px] h-16 px-space-xs text-on-surface-variant border-t-2 border-transparent active:bg-surface-variant transition-none" data-path="bo-nho" href="#"><span class="material-symbols-outlined text-[24px]">folder</span><span class="text-[13px] font-medium leading-none">Bộ nhớ</span></a><a class="flex flex-col items-center justify-center gap-space-xs min-w-[56px] h-16 px-space-xs text-primary font-bold relative border-t-2 border-primary active:bg-surface-variant transition-none" data-path="cai-dat" href="#"><span class="material-symbols-outlined text-[24px]">settings</span><span class="text-[13px] font-bold leading-none">Cài đặt</span></a></div></nav><script>
+  // State management
+  const state = {
+    masterEnabled: true,
+    leftEnabled: true,
+    centerValue: 'book', // 'book' | 'chapter' | 'clock' | 'none'
+    rightValue: 'battery_percent', // 'battery_percent' | 'battery_only' | 'page_number' | 'chapter_page' | 'none'
+    timeFormat: '24h', // '24h' | '12h'
+    fontSize: '11px' // '11px' | '13px'
+  };
+
+  // DOM Elements
+  const masterToggleRow = document.getElementById('master-toggle-row');
+  const masterToggleBtn = document.getElementById('master-toggle-btn');
+  const masterToggleKnob = document.getElementById('master-toggle-knob');
+  const masterToggleDesc = document.getElementById('master-toggle-desc');
+  const configSections = document.getElementById('config-sections');
+
+  const previewBar = document.getElementById('preview-bar');
+  const previewDisabledMsg = document.getElementById('preview-disabled-msg');
+  const previewLeft = document.getElementById('preview-left');
+  const previewCenter = document.getElementById('preview-center');
+  const previewRight = document.getElementById('preview-right');
+  const previewRightText = document.getElementById('preview-right-text');
+  const previewRightIcon = document.getElementById('preview-right-icon');
+
+  const leftToggleBtn = document.getElementById('left-toggle-btn');
+  const leftToggleKnob = document.getElementById('left-toggle-knob');
+  const leftToggleLabel = document.getElementById('left-toggle-label');
+  const leftDescText = document.getElementById('left-desc-text');
+
+  const selectCenter = document.getElementById('select-center');
+  const selectRight = document.getElementById('select-right');
+
+  const btnTime24 = document.getElementById('btn-time-24');
+  const btnTime12 = document.getElementById('btn-time-12');
+  const checkTime24 = document.getElementById('check-time-24');
+  const checkTime12 = document.getElementById('check-time-12');
+
+  const btnSizeSm = document.getElementById('btn-size-sm');
+  const btnSizeMd = document.getElementById('btn-size-md');
+  const checkSizeSm = document.getElementById('check-size-sm');
+  const checkSizeMd = document.getElementById('check-size-md');
+
+  const btnSave = document.getElementById('btn-apply-all');
+  const saveLabel = document.getElementById('save-label');
+  const saveIcon = document.getElementById('save-icon');
+
+  function getFormattedTime() {
+    return state.timeFormat === '24h' ? '10:42' : '10:42 SA';
+  }
+
+  // Update UI and Live Preview according to current state
+  function render() {
+    // 1. Master Toggle & Visibility of Top Bar
+    if (state.masterEnabled) {
+      // Toggle button ON (Ink-Outline style: bordered knob at the right)
+      masterToggleBtn.className = 'w-11 h-6 rounded-full border border-primary p-0.5 flex items-center justify-end bg-surface-container-lowest transition-all';
+      masterToggleKnob.className = 'w-4 h-4 rounded-full border border-primary bg-primary';
+      masterToggleBtn.setAttribute('aria-checked', 'true');
+      masterToggleDesc.textContent = 'Hiển thị thông tin ở mép trên cùng khi đọc';
+
+      previewBar.classList.remove('hidden');
+      previewBar.classList.add('flex');
+      previewDisabledMsg.classList.add('hidden');
+      previewDisabledMsg.classList.remove('flex');
+
+      configSections.classList.remove('opacity-40', 'pointer-events-none');
+    } else {
+      // Toggle button OFF (Knob at the left, hollow/light outline)
+      masterToggleBtn.className = 'w-11 h-6 rounded-full border border-outline-variant/80 p-0.5 flex items-center justify-start bg-surface-container-low transition-all';
+      masterToggleKnob.className = 'w-4 h-4 rounded-full border border-outline bg-surface-container-lowest';
+      masterToggleBtn.setAttribute('aria-checked', 'false');
+      masterToggleDesc.textContent = 'Đã tắt thanh trạng thái mép trên';
+
+      previewBar.classList.remove('flex');
+      previewBar.classList.add('hidden');
+      previewDisabledMsg.classList.remove('hidden');
+      previewDisabledMsg.classList.add('flex');
+
+      configSections.classList.add('opacity-40', 'pointer-events-none');
+    }
+
+    // 2. Left Slot (Time)
+    if (state.leftEnabled) {
+      leftToggleBtn.className = 'w-9 h-5 rounded-full border border-primary p-0.5 flex items-center justify-end bg-surface-container-lowest transition-all cursor-pointer';
+      leftToggleKnob.className = 'w-3.5 h-3.5 rounded-full border border-primary bg-primary';
+      leftToggleBtn.setAttribute('aria-checked', 'true');
+      leftToggleLabel.textContent = 'Hiện';
+      leftDescText.textContent = 'Chỉ hiển thị Giờ';
+
+      previewLeft.textContent = getFormattedTime();
+      previewLeft.style.visibility = 'visible';
+    } else {
+      leftToggleBtn.className = 'w-9 h-5 rounded-full border border-outline-variant/80 p-0.5 flex items-center justify-start bg-surface-container-low transition-all cursor-pointer';
+      leftToggleKnob.className = 'w-3.5 h-3.5 rounded-full border border-outline bg-surface-container-lowest';
+      leftToggleBtn.setAttribute('aria-checked', 'false');
+      leftToggleLabel.textContent = 'Ẩn';
+      leftDescText.textContent = 'Đã ẩn góc trái';
+
+      previewLeft.textContent = '';
+      previewLeft.style.visibility = 'hidden';
+    }
+
+    // 3. Center Slot
+    if (state.centerValue === 'book') {
+      previewCenter.textContent = 'Chiến Binh Cầu Vồng';
+      previewCenter.style.visibility = 'visible';
+    } else if (state.centerValue === 'chapter') {
+      previewCenter.textContent = 'Chương IV';
+      previewCenter.style.visibility = 'visible';
+    } else if (state.centerValue === 'clock') {
+      previewCenter.textContent = getFormattedTime();
+      previewCenter.style.visibility = 'visible';
+    } else {
+      previewCenter.textContent = '';
+      previewCenter.style.visibility = 'hidden';
+    }
+
+    // 4. Right Slot
+    if (state.rightValue === 'battery_percent') {
+      previewRight.style.visibility = 'visible';
+      previewRightText.classList.remove('hidden');
+      previewRightIcon.classList.remove('hidden');
+      previewRightText.textContent = '88%';
+      previewRightIcon.textContent = 'battery_charging_full';
+    } else if (state.rightValue === 'battery_only') {
+      previewRight.style.visibility = 'visible';
+      previewRightText.classList.add('hidden');
+      previewRightIcon.classList.remove('hidden');
+      previewRightIcon.textContent = 'battery_charging_full';
+    } else if (state.rightValue === 'page_number') {
+      previewRight.style.visibility = 'visible';
+      previewRightText.classList.remove('hidden');
+      previewRightIcon.classList.add('hidden');
+      previewRightText.textContent = 'Trang 42/120';
+    } else if (state.rightValue === 'chapter_page') {
+      previewRight.style.visibility = 'visible';
+      previewRightText.classList.remove('hidden');
+      previewRightIcon.classList.add('hidden');
+      previewRightText.textContent = 'Chương IV';
+    } else {
+      previewRight.style.visibility = 'hidden';
+    }
+
+    // 5. Time Format Buttons
+    const activeBtnCls = 'h-6 px-2 rounded bg-surface-container-lowest text-on-surface font-semibold text-[11px] shadow-xs flex items-center gap-0.5 border border-primary transition-none';
+    const inactiveBtnCls = 'h-6 px-2 rounded text-on-surface-variant text-[11px] font-medium flex items-center justify-center border border-transparent transition-none';
+
+    if (state.timeFormat === '24h') {
+      btnTime24.className = activeBtnCls;
+      checkTime24.classList.remove('hidden');
+      btnTime12.className = inactiveBtnCls;
+      checkTime12.classList.add('hidden');
+    } else {
+      btnTime12.className = activeBtnCls;
+      checkTime12.classList.remove('hidden');
+      btnTime24.className = inactiveBtnCls;
+      checkTime24.classList.add('hidden');
+    }
+
+    // 6. Font Size Buttons & Preview font scale
+    const activeSizeBtnCls = 'h-6 px-2.5 rounded bg-surface-container-lowest text-on-surface font-semibold text-[11px] shadow-xs flex items-center gap-0.5 border border-primary transition-none';
+    const inactiveSizeBtnCls = 'h-6 px-2.5 rounded text-on-surface-variant text-[11px] font-medium flex items-center justify-center border border-transparent transition-none';
+
+    if (state.fontSize === '11px') {
+      btnSizeSm.className = activeSizeBtnCls;
+      checkSizeSm.classList.remove('hidden');
+      btnSizeMd.className = inactiveSizeBtnCls;
+      checkSizeMd.classList.add('hidden');
+
+      previewBar.classList.remove('text-[13px]');
+      previewBar.classList.add('text-[11px]');
+      previewRightIcon.className = 'material-symbols-outlined text-[13px]';
+    } else {
+      btnSizeMd.className = activeSizeBtnCls;
+      checkSizeMd.classList.remove('hidden');
+      btnSizeSm.className = inactiveSizeBtnCls;
+      checkSizeSm.classList.add('hidden');
+
+      previewBar.classList.remove('text-[11px]');
+      previewBar.classList.add('text-[13px]');
+      previewRightIcon.className = 'material-symbols-outlined text-[15px]';
+    }
+  }
+
+  // Event Listeners
+  masterToggleRow.addEventListener('click', (e) => {
+    state.masterEnabled = !state.masterEnabled;
+    render();
+  });
+
+  leftToggleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    state.leftEnabled = !state.leftEnabled;
+    render();
+  });
+
+  selectCenter.addEventListener('change', (e) => {
+    state.centerValue = e.target.value;
+    render();
+  });
+
+  selectRight.addEventListener('change', (e) => {
+    state.rightValue = e.target.value;
+    render();
+  });
+
+  btnTime24.addEventListener('click', () => {
+    state.timeFormat = '24h';
+    render();
+  });
+
+  btnTime12.addEventListener('click', () => {
+    state.timeFormat = '12h';
+    render();
+  });
+
+  btnSizeSm.addEventListener('click', () => {
+    state.fontSize = '11px';
+    render();
+  });
+
+  btnSizeMd.addEventListener('click', () => {
+    state.fontSize = '13px';
+    render();
+  });
+
+  // Save action feedback
+  btnSave.addEventListener('click', () => {
+    // E-ink flash micro-feedback
+    document.body.style.opacity = '0.7';
+    saveIcon.textContent = 'task_alt';
+    saveLabel.textContent = 'Đã lưu cài đặt!';
+    btnSave.classList.add('bg-surface-container-high');
+
+    setTimeout(() => {
+      document.body.style.opacity = '1';
+    }, 80);
+
+    setTimeout(() => {
+      saveIcon.textContent = 'check_circle';
+      saveLabel.textContent = 'Lưu cấu hình thanh trạng thái';
+      btnSave.classList.remove('bg-surface-container-high');
+    }, 1500);
+  });
+
+  // Initial render
+  render();
+</script>
+
+
+
+</body></html>
