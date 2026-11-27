@@ -54,6 +54,22 @@ const lv_font_t* Font(int design_px, Weight w) {
     return f;
 }
 
+const lv_font_t* IconFont() {
+    // Material Symbols Outlined variant được pack ở 30@1bpp.
+    const lv_font_t* f = fontpack_lv_font_get(30, 1);
+    if (f) return f;
+    return fontpack_lv_font_ui();
+}
+
+const lv_font_t* IconFontBig() {
+    // Material Symbols Outlined variant 36@1bpp (cho bottom nav 96px tall).
+    const lv_font_t* f = fontpack_lv_font_get(36, 1);
+    if (f) return f;
+    f = fontpack_lv_font_get(30, 1);
+    if (f) return f;
+    return fontpack_lv_font_ui();
+}
+
 void ApplyScreen(lv_obj_t* scr) {
     lv_obj_set_style_bg_color(scr, kPaper, 0);
     lv_obj_set_style_bg_opa(scr, LV_OPA_COVER, 0);
@@ -89,17 +105,20 @@ lv_obj_t* InkButton(lv_obj_t* parent, const char* text, bool primary) {
     lv_obj_set_style_radius(btn, kRadius, 0);
     lv_obj_set_style_border_color(btn, kInk, 0);
     lv_obj_set_style_border_width(btn, kBorder, 0);
-    lv_obj_set_style_pad_hor(btn, UiSx(20), 0);
-    lv_obj_set_style_pad_ver(btn, UiSy(12), 0);
+    lv_obj_set_style_pad_hor(btn, UiSx(24), 0);
+    lv_obj_set_style_pad_ver(btn, UiSy(14), 0);
     lv_obj_set_height(btn, std::max<lv_coord_t>(kTouchMin, UiSy(48)));
-    if (primary) {
-        lv_obj_set_style_bg_color(btn, kInk, 0);
-        lv_obj_set_style_text_color(btn, kPaper, 0);
-    } else {
-        lv_obj_set_style_bg_color(btn, kPaper, 0);
-        lv_obj_set_style_text_color(btn, kInk, 0);
+    // Áp style cho cả LV_STATE_PRESSED/FOCUSED để bg không mất khi tap.
+    for (lv_state_t st : {LV_STATE_DEFAULT, LV_STATE_PRESSED, LV_STATE_FOCUSED, LV_STATE_CHECKED}) {
+        if (primary) {
+            lv_obj_set_style_bg_color(btn, kInk, st);
+            lv_obj_set_style_text_color(btn, kPaper, st);
+        } else {
+            lv_obj_set_style_bg_color(btn, kPaper, st);
+            lv_obj_set_style_text_color(btn, kInk, st);
+        }
+        lv_obj_set_style_bg_opa(btn, LV_OPA_COVER, st);
     }
-    lv_obj_set_style_bg_opa(btn, LV_OPA_COVER, 0);
     lv_obj_set_style_text_font(btn, Label(), 0);
     if (text) {
         lv_obj_t* lbl = lv_label_create(btn);
@@ -193,6 +212,32 @@ lv_obj_t* HDivider(lv_obj_t* parent) {
     lv_obj_set_style_bg_opa(d, LV_OPA_COVER, 0);
     lv_obj_clear_flag(d, static_cast<lv_obj_flag_t>(LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE));
     return d;
+}
+
+lv_obj_t* EyebrowWithIcon(lv_obj_t* parent, const char* icon_ms, const char* text) {
+    lv_obj_t* row = lv_obj_create(parent);
+    lv_obj_remove_style_all(row);
+    lv_obj_set_width(row, lv_pct(100));
+    lv_obj_set_height(row, LV_SIZE_CONTENT);
+    lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(row, LV_FLEX_ALIGN_START,
+                          LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_all(row, 0, 0);
+    lv_obj_set_style_pad_column(row, UiSx(6), 0);
+    lv_obj_clear_flag(row, LV_OBJ_FLAG_SCROLLABLE);
+    if (icon_ms != nullptr) {
+        lv_obj_t* ic = lv_label_create(row);
+        lv_label_set_text(ic, icon_ms);
+        lv_obj_set_style_text_font(ic, IconFont(), 0);
+        lv_obj_set_style_text_color(ic, kInk, 0);
+    }
+    lv_obj_t* lbl = lv_label_create(row);
+    lv_label_set_text(lbl, text);
+    lv_obj_set_style_text_font(lbl, Eyebrow(), 0);
+    lv_obj_set_style_text_color(lbl, kInk, 0);
+    lv_obj_set_flex_grow(lbl, 1);
+    lv_label_set_long_mode(lbl, LV_LABEL_LONG_WRAP);
+    return row;
 }
 
 } // namespace UiTheme

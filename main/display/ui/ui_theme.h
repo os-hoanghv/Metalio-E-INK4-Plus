@@ -47,6 +47,14 @@ inline const lv_font_t* Eyebrow()     { return Font(13, Weight::kSemiBold); }
 inline const lv_font_t* Heading()     { return Font(20, Weight::kSemiBold); }
 inline const lv_font_t* Title()       { return Font(24, Weight::kSemiBold); }
 
+/** Icon font: Material Symbols Outlined @30px 1bpp (61 glyph subset) từ
+ *  main/assets/fonts/font.fontpack variant 30:1. Dùng chung với
+ *  display/font/material_symbols.h (MATERIAL_SYMBOL_* macros). */
+const lv_font_t* IconFont();
+
+/** Icon font lớn hơn (~36px 1bpp) cho bottom nav 96px tall. Variant 36:1. */
+const lv_font_t* IconFontBig();
+
 // ----- Colors (1-bit) -----
 
 constexpr lv_color_t kInk    = LV_COLOR_MAKE(0x00, 0x00, 0x00);
@@ -77,5 +85,9 @@ void SetSelected(lv_obj_t* obj, bool selected);
 
 /** Divider ngang 2px đen, width = full parent. */
 lv_obj_t* HDivider(lv_obj_t* parent);
+
+/** Tạo row eyebrow có icon Material Symbols + text SemiBold cạnh nhau.
+ *  Trả về container row để caller không cần quan tâm. */
+lv_obj_t* EyebrowWithIcon(lv_obj_t* parent, const char* icon_ms, const char* text);
 
 } // namespace UiTheme

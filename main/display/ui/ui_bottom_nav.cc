@@ -2,6 +2,8 @@
 
 #include "display/ui/ui_theme.h"
 #include "display/font/font_awesome.h"
+#include "display/font/material_symbols.h"
+#include "lib_icon_lib.h"
 #include "display/screen/screen_common.h"
 #include "display/screen/screen_common_nav.h"
 #include "display/screen/home_screen/home_screen.h"
@@ -14,8 +16,6 @@
 
 #include "lvgl.h"
 
-LV_FONT_DECLARE(font_awesome_30_1);
-
 namespace UiBottomNav {
 
 namespace {
@@ -27,15 +27,16 @@ struct TabDesc {
     Tab id;
     const char* label_vi;
     const char* label_en;
-    const char* icon_fa;     // UTF-8 FA codepoint từ font_awesome.h
+    const char* icon_ms;     // UTF-8 Material Symbols codepoint từ material_symbols.h
+    const lv_image_dsc_t* icon_img; // 1-bit LVGL image (I1), ưu tiên hơn icon_ms
     lv_obj_t* (*factory)();
 };
 
 constexpr TabDesc kTabs[] = {
-    {Tab::kHome,     "Trang chủ",  "Home",     FONT_AWESOME_HOUSE,          HomeScreen::Create},
-    {Tab::kLibrary,  "Thư viện",  "Library",  FONT_AWESOME_PEN_TO_SQUARE,  BookScreen::Create},
-    {Tab::kStorage,  "Bộ nhớ",    "Storage",  FONT_AWESOME_SD_CARD,        StorageStubCreate},
-    {Tab::kSettings, "Cài đặt",   "Settings", FONT_AWESOME_GEAR,           SettingsScreen::Create},
+    {Tab::kHome,     "Trang chủ",  "Home",     MATERIAL_SYMBOL_HOME,           nullptr, HomeScreen::Create},
+    {Tab::kLibrary,  "Thư viện",  "Library",  nullptr,                          &lib_icon_lib_img, BookScreen::Create},
+    {Tab::kStorage,  "Bộ nhớ",    "Storage",  MATERIAL_SYMBOL_FOLDER,         nullptr, StorageStubCreate},
+    {Tab::kSettings, "Cài đặt",   "Settings", MATERIAL_SYMBOL_SETTINGS,       nullptr, SettingsScreen::Create},
 };
 
 lv_obj_t* StorageStubCreate() {
@@ -94,11 +95,17 @@ lv_obj_t* MakeTab(lv_obj_t* parent, const TabDesc& d, bool active) {
     lv_obj_set_style_pad_row(btn, UiSy(4), 0);
     lv_obj_clear_flag(btn, LV_OBJ_FLAG_SCROLLABLE);
 
-    // Icon FA (font_awesome_30_1, 1bpp 30px hiện trạng color/text_color kế thừa).
-    if (d.icon_fa) {
+    // Icon: LVGL image (I1, 1-bit) ưu tiên, sau Material Symbols (fontpack 36:1).
+    if (d.icon_img != nullptr) {
+        lv_obj_t* img = lv_img_create(btn);
+        lv_img_set_src(img, d.icon_img);
+        lv_obj_clear_flag(img, static_cast<lv_obj_flag_t>(LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE));
+        lv_obj_set_style_img_recolor(img, active ? UiTheme::kPaper : UiTheme::kInk, 0);
+        lv_obj_set_style_img_recolor_opa(img, LV_OPA_COVER, 0);
+    } else if (d.icon_ms != nullptr) {
         lv_obj_t* icon = lv_label_create(btn);
-        lv_label_set_text(icon, d.icon_fa);
-        lv_obj_set_style_text_font(icon, &font_awesome_30_1, 0);
+        lv_label_set_text(icon, d.icon_ms);
+        lv_obj_set_style_text_font(icon, UiTheme::IconFontBig(), 0);
         lv_obj_set_style_text_color(icon, active ? UiTheme::kPaper : UiTheme::kInk, 0);
     }
 

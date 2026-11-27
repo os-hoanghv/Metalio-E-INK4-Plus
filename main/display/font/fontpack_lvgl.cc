@@ -356,7 +356,9 @@ const lv_font_t* fontpack_lv_font_get(uint16_t size, uint16_t bpp) {
     }
     // 冒烟：确认该规格在包内
     GlyphInfo g{};
-    if (!get_glyph(0x4E2Du /* 中 */, size, bpp, &g) && !get_glyph(0x0041u /* A */, size, bpp, &g)) {
+    // 30@1 / 36@1 是 Material Symbols (PUA codepoints). 加入 Material home smoke-check.
+    if (!get_glyph(0x4E2Du /* 中 */, size, bpp, &g) && !get_glyph(0x0041u /* A */, size, bpp, &g)
+        && !get_glyph(0xE9B2u /* Material Symbols: home */, size, bpp, &g)) {
         ESP_LOGW(TAG, "no glyphs for size=%u bpp=%u", size, bpp);
         return nullptr;
     }

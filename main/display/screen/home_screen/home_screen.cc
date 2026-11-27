@@ -3,6 +3,7 @@
 #include "display/ui/ui_theme.h"
 #include "display/ui/ui_bottom_nav.h"
 #include "display/font/fontpack_lvgl.h"
+#include "display/font/material_symbols.h"
 #include "display/screen/screen_common.h"
 #include "display/screen/screen_common_nav.h"
 #include "display/screen/vk_key_handler.h"
@@ -198,11 +199,9 @@ lv_obj_t* HomeScreen::Create() {
         lv_obj_set_flex_flow(card, LV_FLEX_FLOW_COLUMN);
         lv_obj_set_style_pad_row(card, UiSy(10), 0);
 
-        lv_obj_t* eyebrow = lv_label_create(card);
-        lv_label_set_text(eyebrow, latest.empty() ? "BẮT ĐẦU ĐỌC" : "ĐANG ĐỌC");
-        lv_obj_set_style_text_font(eyebrow, UiTheme::Eyebrow(), 0);
-        lv_obj_set_width(eyebrow, lv_pct(100));
-        lv_label_set_long_mode(eyebrow, LV_LABEL_LONG_WRAP);
+        lv_obj_t* eyebrow = UiTheme::EyebrowWithIcon(card,
+            MATERIAL_SYMBOL_AUTO_STORIES,
+            latest.empty() ? "BẮT ĐẦU ĐỌC" : "ĐANG ĐỌC");
 
         lv_obj_t* title = lv_label_create(card);
         std::string display_title = latest.empty()
@@ -263,11 +262,8 @@ lv_obj_t* HomeScreen::Create() {
         lv_obj_set_flex_flow(card, LV_FLEX_FLOW_COLUMN);
         lv_obj_set_style_pad_row(card, UiSy(4), 0);
 
-        lv_obj_t* eyebrow = lv_label_create(card);
-        lv_label_set_text(eyebrow, "ĐỌC GẦN ĐÂY");
-        lv_obj_set_style_text_font(eyebrow, UiTheme::Eyebrow(), 0);
-        lv_obj_set_width(eyebrow, lv_pct(100));
-        lv_label_set_long_mode(eyebrow, LV_LABEL_LONG_WRAP);
+        lv_obj_t* eyebrow = UiTheme::EyebrowWithIcon(card,
+            MATERIAL_SYMBOL_MENU_BOOK, "ĐỌC GẦN ĐÂY");
 
         std::vector<std::string> recent;
         size_t n = reader::book_home_snapshot::LoadRecentAbsPaths(recent);
@@ -322,11 +318,8 @@ lv_obj_t* HomeScreen::Create() {
         lv_obj_set_flex_flow(card, LV_FLEX_FLOW_COLUMN);
         lv_obj_set_style_pad_row(card, UiSy(8), 0);
 
-        lv_obj_t* eyebrow = lv_label_create(card);
-        lv_label_set_text(eyebrow, "MỤC TIÊU HÔM NAY");
-        lv_obj_set_style_text_font(eyebrow, UiTheme::Eyebrow(), 0);
-        lv_obj_set_width(eyebrow, lv_pct(100));
-        lv_label_set_long_mode(eyebrow, LV_LABEL_LONG_WRAP);
+        lv_obj_t* eyebrow = UiTheme::EyebrowWithIcon(card,
+            MATERIAL_SYMBOL_HOURGLASS_TOP, "MỤC TIÊU HÔM NAY");
 
         // Tính tổng phút hôm nay từ week stats.
         auto ws = reader::book_home_snapshot::LoadWeekStats();
