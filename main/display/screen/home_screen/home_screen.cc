@@ -157,8 +157,11 @@ lv_obj_t* HomeScreen::Create() {
     lv_obj_set_width(body, lv_pct(100));
     lv_obj_set_style_bg_color(body, UiTheme::kPaper, 0);
     lv_obj_set_style_bg_opa(body, LV_OPA_COVER, 0);
-    lv_obj_set_style_pad_all(body, UiTheme::kMargin, 0);
-    lv_obj_set_style_pad_row(body, UiSy(18), 0);
+    // Padding chặt hơn top/bottom (UiSy(10)) để fit dashboard vào viewport không scroll.
+    lv_obj_set_style_pad_hor(body, UiTheme::kMargin, 0);
+    lv_obj_set_style_pad_top(body, UiSy(10), 0);
+    lv_obj_set_style_pad_bottom(body, UiSy(10), 0);
+    lv_obj_set_style_pad_row(body, UiSy(10), 0);
     lv_obj_set_flex_flow(body, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(body, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
     lv_obj_align(body, LV_ALIGN_TOP_MID, 0, status.height);
