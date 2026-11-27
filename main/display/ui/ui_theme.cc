@@ -76,6 +76,9 @@ lv_obj_t* Card(lv_obj_t* parent) {
     lv_obj_set_style_pad_all(c, kCardPad, 0);
     lv_obj_set_style_text_color(c, kInk, 0);
     lv_obj_set_style_text_font(c, Body(), 0);
+    // Mặc định lv_obj height = LV_PCT(100%); ép về auto để card ôm children
+    // (caller thường set width = lv_pct(100); height để content quyết định).
+    lv_obj_set_height(c, LV_SIZE_CONTENT);
     lv_obj_clear_flag(c, LV_OBJ_FLAG_SCROLLABLE);
     return c;
 }
@@ -101,6 +104,9 @@ lv_obj_t* InkButton(lv_obj_t* parent, const char* text, bool primary) {
     if (text) {
         lv_obj_t* lbl = lv_label_create(btn);
         lv_label_set_text(lbl, text);
+        lv_obj_set_width(lbl, lv_pct(100));
+        lv_label_set_long_mode(lbl, LV_LABEL_LONG_WRAP);
+        lv_obj_set_style_text_align(lbl, LV_TEXT_ALIGN_CENTER, 0);
         lv_obj_center(lbl);
     }
     return btn;
