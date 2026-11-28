@@ -203,7 +203,22 @@ void EstimateMetrics(FontpackLvFont* f) {
     // 用若干典型字估算行高 / 基线
     int16_t max_ascent = 0;
     int16_t max_descent = 0;
-    const uint32_t probes[] = {0x0048u, 0x0067u, 0x4F60u, 0x56FDu, 0x0041u, 0x0079u};  // H g 你 国 A y
+    // Probe cơ bản + Vietnamese precomposed có dấu trên / dưới để line_height
+    // chứa đầy đủ dấu tiếng Việt mà không bị clip ở trên head (Ấ ố) hay dưới
+    // baseline (Ụ ứ). Không có probe VN → eyebrow hiển thị ASCII "MUC TIEU"
+    // vì dấu bị cắt ngoài row (line_height tính thiếu).
+    const uint32_t probes[] = {
+        0x0048u,  // H
+        0x0067u,  // g
+        0x4F60u,  // 你
+        0x56FDu,  // 国
+        0x0041u,  // A
+        0x0079u,  // y
+        0x1EA4u,  // Ấ  - A + circumflex + acute (trên cùng cao)
+        0x1ED0u,  // Ố  - O + circumflex + acute
+        0x1EE4u,  // Ụ  - U + dot below (dưới baseline)
+        0x1EEBu,  // ừ  - u + breve + acute (trên + dưới)
+    };
     for (uint32_t cp : probes) {
         GlyphInfo g{};
         if (!get_glyph(cp, f->size, f->bpp, &g) || g.height == 0) {

@@ -214,14 +214,18 @@ lv_obj_t* HDivider(lv_obj_t* parent) {
     return d;
 }
 
-lv_obj_t* EyebrowWithIcon(lv_obj_t* parent, const char* icon_ms, const char* text) {
+lv_obj_t* EyebrowWithIcon(lv_obj_t* parent, const char* icon_ms, const char* text,
+                          const lv_font_t* label_font) {
     lv_obj_t* row = lv_obj_create(parent);
     lv_obj_remove_style_all(row);
     lv_obj_set_width(row, lv_pct(100));
     lv_obj_set_height(row, LV_SIZE_CONTENT);
     lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
+    // Cross-axis START (không CENTER) để icon + text dock cùng top row. Align
+    // visible glyph bằng translate_y trên icon (CENTER chỉ align container,
+    // không align visible glyph vì dead-leading line_h khác nhau).
     lv_obj_set_flex_align(row, LV_FLEX_ALIGN_START,
-                          LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+                          LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
     lv_obj_set_style_pad_all(row, 0, 0);
     lv_obj_set_style_pad_column(row, UiSx(6), 0);
     lv_obj_clear_flag(row, LV_OBJ_FLAG_SCROLLABLE);
@@ -230,12 +234,23 @@ lv_obj_t* EyebrowWithIcon(lv_obj_t* parent, const char* icon_ms, const char* tex
         lv_label_set_text(ic, icon_ms);
         lv_obj_set_style_text_font(ic, IconFont(), 0);
         lv_obj_set_style_text_color(ic, kInk, 0);
+        lv_obj_set_style_pad_all(ic, 0, 0);
+        lv_obj_set_style_margin_all(ic, 0, 0);
+        // Scale icon 30px → 28 design (cùng kích thước icon Mục tiêu theo user).
+        // translate_y=13 giống Mục tiêu — vì eyebrow text 23px line_h ~32 có M
+        // glyph ~17 mid ~16, icon 28px mid 14 → cần đẩy xuống +13 cho visible
+        // center khớp (cap-height lệch trên của eyebrow text được bù bởi dấu
+        // tiếng Việt phía trên làm visible top_text cao hơn line midpoint).
+        SetIconScale(ic, 28);
+        lv_obj_set_style_translate_y(ic, 13, 0);
     }
     lv_obj_t* lbl = lv_label_create(row);
     lv_label_set_text(lbl, text);
-    lv_obj_set_style_text_font(lbl, Eyebrow(), 0);
+    lv_obj_set_style_text_font(lbl, label_font != nullptr ? label_font : Eyebrow(), 0);
     lv_obj_set_style_text_color(lbl, kInk, 0);
     lv_obj_set_flex_grow(lbl, 1);
+    lv_obj_set_style_pad_all(lbl, 0, 0);
+    lv_obj_set_style_margin_all(lbl, 0, 0);
     lv_label_set_long_mode(lbl, LV_LABEL_LONG_WRAP);
     return row;
 }

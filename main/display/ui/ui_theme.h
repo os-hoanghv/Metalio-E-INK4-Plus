@@ -24,7 +24,7 @@ constexpr lv_coord_t kBorder   = UiSx(2);   // 1.5px design → 2px (1-bit cần
 constexpr lv_coord_t kRadius   = UiSx(6);   // 4px design → ~6px
 constexpr lv_coord_t kMargin   = UiSx(28);  // 16px design margin ngoài ≥ thumb
 constexpr lv_coord_t kGutter   = UiSx(14);  // 8px design gutter
-constexpr lv_coord_t kCardPad  = UiSx(21);  // 12px design card padding trong
+constexpr lv_coord_t kCardPad  = UiSx(12);  // 12px design (→17px device). Mọi nội dung trong khung đều pad này (theo design HTML p-space-md).
 constexpr lv_coord_t kTouchMin = UiSx(72);  // 44px design touch target tối thiểu
 constexpr lv_coord_t kRowMin   = UiSy(84);  // 48px design row height tối thiểu
 constexpr lv_coord_t kNavH     = UiSy(96);  // bottom nav height
@@ -54,6 +54,23 @@ const lv_font_t* IconFont();
 
 /** Icon font lớn hơn (~36px 1bpp) cho bottom nav 96px tall. Variant 36:1. */
 const lv_font_t* IconFontBig();
+
+/** Scale Material Symbols label xuống kích thước design (vd 20px từ 30px variant).
+ *  LVGL9 transform_scale tham số là Q8 fixed-point: 256 = 100%.
+ *  Dùng trong các card nhỏ (Mục tiêu, ...) để line_height icon khớp với text label
+ *  và tránh dư khoảng trống trên text do icon line_height (36px) > text line_height (26px).
+ */
+inline void SetIconScale(lv_obj_t* icon_label, int design_px) {
+    // Source Material variant 30px @1bpp. scale = design_px / 30.0 * 256.
+    const int kSrcSize = 30;
+    int scale = (design_px * 256 + kSrcSize / 2) / kSrcSize;
+    if (scale < 32) scale = 32;
+    if (scale > 256) scale = 256;
+    lv_obj_set_style_transform_scale(icon_label, static_cast<uint32_t>(scale), 0);
+    // Pivot top-left để icon baseline không bị trượt xuống khi scale nhỏ.
+    lv_obj_set_style_transform_pivot_x(icon_label, 0, 0);
+    lv_obj_set_style_transform_pivot_y(icon_label, 0, 0);
+}
 
 // ----- Colors (1-bit) -----
 
@@ -87,7 +104,10 @@ void SetSelected(lv_obj_t* obj, bool selected);
 lv_obj_t* HDivider(lv_obj_t* parent);
 
 /** Tạo row eyebrow có icon Material Symbols + text SemiBold cạnh nhau.
- *  Trả về container row để caller không cần quan tâm. */
-lv_obj_t* EyebrowWithIcon(lv_obj_t* parent, const char* icon_ms, const char* text);
+ *  Trả về container row để caller không cần quan tâm.
+ *  label_font = nullptr (mặc định) → dùng Eyebrow() (13px Semibold). Truyền
+ *  font lớn hơn (vd Font(17, kSemiBold)) cho eyebrow kích thước headline. */
+lv_obj_t* EyebrowWithIcon(lv_obj_t* parent, const char* icon_ms, const char* text,
+                          const lv_font_t* label_font = nullptr);
 
 } // namespace UiTheme
