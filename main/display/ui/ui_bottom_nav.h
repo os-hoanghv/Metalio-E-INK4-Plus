@@ -27,6 +27,6 @@ enum class Tab : uint8_t {
 lv_obj_t* Create(lv_obj_t* parent, Tab active);
 
 /** Kích thước chiều cao (cho caller reserve khoảng trống nội dung). */
-constexpr lv_coord_t Height() { return UiSy(96); }
+constexpr lv_coord_t Height() { return UiSy(80); }
 
 } // namespace UiBottomNav

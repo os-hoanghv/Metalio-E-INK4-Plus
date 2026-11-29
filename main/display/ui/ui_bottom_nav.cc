@@ -94,8 +94,8 @@ lv_obj_t* MakeTab(lv_obj_t* parent, const TabDesc& d, bool active) {
     lv_obj_remove_style_all(wrap);
     lv_obj_set_width(wrap, LV_SIZE_CONTENT);
     lv_obj_set_height(wrap, LV_SIZE_CONTENT);
-    lv_obj_set_style_pad_top(wrap, UiSy(10), 0);
-    lv_obj_set_style_pad_bottom(wrap, UiSy(10), 0);
+    lv_obj_set_style_pad_top(wrap, UiSy(8), 0);
+    lv_obj_set_style_pad_bottom(wrap, UiSy(4), 0);  // sát đáy nav hơn
     lv_obj_set_style_pad_left(wrap, 0, 0);
     lv_obj_set_style_pad_right(wrap, 0, 0);
     lv_obj_set_style_bg_opa(wrap, LV_OPA_TRANSP, 0);
@@ -151,8 +151,9 @@ lv_obj_t* Create(lv_obj_t* parent, Tab active) {
     lv_obj_set_style_pad_all(nav, 0, 0);
     // Không dùng border-top của nav (theo user — chỉ có gạch của tab active).
     lv_obj_set_flex_flow(nav, LV_FLEX_FLOW_ROW);
+    // Cross-axis = END → wrap (icon+text+border) nằm sát đáy nav, không dư dưới.
     lv_obj_set_flex_align(nav, LV_FLEX_ALIGN_SPACE_EVENLY,
-                          LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+                          LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER);
     lv_obj_clear_flag(nav, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_clear_flag(nav, LV_OBJ_FLAG_CLICKABLE);
 

@@ -15,6 +15,7 @@
 
 #include "reader/book_home_snapshot.h"
 #include "reader/book_library.h"
+#include "reader/book_progress_cache.h"
 
 #include <cstdio>
 #include <cstring>
@@ -49,8 +50,8 @@ std::string TodayDateVi() {
     struct tm tmbuf{};
     struct tm* t = localtime_r(&now, &tmbuf);
     if (!t) return "";
-    char buf[48];
-    snprintf(buf, sizeof(buf), "%s, %d %s %d",
+    char buf[60];
+    snprintf(buf, sizeof(buf), "%s, %d %s \xC2\xB7 %d",
              WeekdayVi(t->tm_wday), t->tm_mday, MonthVi(t->tm_mon + 1), t->tm_year + 1900);
     return buf;
 }
@@ -77,6 +78,100 @@ std::string BookDisplayTitle(const std::string& abs_path) {
     if (!t.empty()) return t;
     auto slash = abs_path.find_last_of("/\\");
     return (slash == std::string::npos) ? abs_path : abs_path.substr(slash + 1);
+}
+
+// ---------------------------------------------------------------------------
+// UTF-8 + Vietnamese uppercase (cover title trong design 01-home là uppercase).
+// Tự decode/encode để không phụ thuộc header private của LVGL.
+// ---------------------------------------------------------------------------
+uint32_t Utf8Decode(const std::string& s, size_t& i) {
+    const unsigned char c0 = static_cast<unsigned char>(s[i]);
+    if (c0 < 0x80) {
+        ++i;
+        return c0;
+    }
+    int extra = 0;
+    uint32_t cp = 0;
+    if ((c0 & 0xE0) == 0xC0) {
+        extra = 1;
+        cp = c0 & 0x1F;
+    } else if ((c0 & 0xF0) == 0xE0) {
+        extra = 2;
+        cp = c0 & 0x0F;
+    } else if ((c0 & 0xF8) == 0xF0) {
+        extra = 3;
+        cp = c0 & 0x07;
+    } else {
+        ++i;
+        return 0xFFFD;
+    }
+    if (i + static_cast<size_t>(extra) >= s.size()) {
+        i = s.size();
+        return 0xFFFD;
+    }
+    for (int k = 1; k <= extra; ++k) {
+        const unsigned char ck = static_cast<unsigned char>(s[i + k]);
+        if ((ck & 0xC0) != 0x80) {
+            i += static_cast<size_t>(k);
+            return 0xFFFD;
+        }
+        cp = (cp << 6) | (ck & 0x3F);
+    }
+    i += static_cast<size_t>(extra) + 1;
+    return cp;
+}
+
+void Utf8Append(std::string& out, uint32_t cp) {
+    if (cp < 0x80) {
+        out.push_back(static_cast<char>(cp));
+    } else if (cp < 0x800) {
+        out.push_back(static_cast<char>(0xC0 | (cp >> 6)));
+        out.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
+    } else if (cp < 0x10000) {
+        out.push_back(static_cast<char>(0xE0 | (cp >> 12)));
+        out.push_back(static_cast<char>(0x80 | ((cp >> 6) & 0x3F)));
+        out.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
+    } else {
+        out.push_back(static_cast<char>(0xF0 | (cp >> 18)));
+        out.push_back(static_cast<char>(0x80 | ((cp >> 12) & 0x3F)));
+        out.push_back(static_cast<char>(0x80 | ((cp >> 6) & 0x3F)));
+        out.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
+    }
+}
+
+uint32_t ToUpperCodepoint(uint32_t cp) {
+    if (cp >= 'a' && cp <= 'z') return cp - 32;
+    // Latin-1: à..þ (trừ ÷) lùi 0x20 là chữ hoa tương ứng.
+    if (cp >= 0x00E0 && cp <= 0x00FE && cp != 0x00F7) return cp - 0x20;
+    switch (cp) {
+        case 0x0103: return 0x0102;  // ă → Ă
+        case 0x0111: return 0x0110;  // đ → Đ
+        case 0x0129: return 0x0128;  // ĩ → Ĩ
+        case 0x0169: return 0x0168;  // ũ → Ũ
+        case 0x01A1: return 0x01A0;  // ơ → Ơ
+        case 0x01B0: return 0x01AF;  // ư → Ư
+        default: break;
+    }
+    // U+1EA0..U+1EF9: hoa/thường xen kẽ (hoa = codepoint chẵn).
+    if (cp >= 0x1EA0 && cp <= 0x1EF9) return cp & ~1u;
+    return cp;
+}
+
+std::string ToUpperVi(const std::string& in) {
+    std::string out;
+    out.reserve(in.size());
+    size_t i = 0;
+    while (i < in.size()) Utf8Append(out, ToUpperCodepoint(Utf8Decode(in, i)));
+    return out;
+}
+
+const char* BookFormatLabel(reader::BookFormat f) {
+    switch (f) {
+        case reader::BookFormat::kEpub: return "EPUB";
+        case reader::BookFormat::kEbook: return "EBOOK";
+        case reader::BookFormat::kTxt: return "TXT";
+        default: return "SÁCH";
+    }
 }
 
 void OpenLibrary(lv_event_t* /*e*/) {
@@ -132,6 +227,7 @@ lv_obj_t* QuickTile(lv_obj_t* parent, const char* title, const char* subtitle,
     lv_obj_set_flex_align(tile, LV_FLEX_ALIGN_START,
                           LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_clear_flag(tile, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_add_flag(tile, LV_OBJ_FLAG_CLICKABLE);  // sicher click enabled
     if (icon_ms) {
         lv_obj_t* ic = lv_label_create(tile);
         lv_label_set_text(ic, icon_ms);
@@ -150,7 +246,8 @@ lv_obj_t* QuickTile(lv_obj_t* parent, const char* title, const char* subtitle,
         lv_obj_set_height(col, LV_SIZE_CONTENT);
         lv_obj_set_style_pad_all(col, 0, 0);
         lv_obj_set_style_pad_row(col, UiSy(2), 0);
-        lv_obj_clear_flag(col, LV_OBJ_FLAG_SCROLLABLE);
+        lv_obj_clear_flag(col, static_cast<lv_obj_flag_t>(
+            LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE));
 
         lv_obj_t* t = lv_label_create(col);
         lv_label_set_text(t, title);
@@ -204,7 +301,9 @@ lv_obj_t* HomeScreen::Create() {
     lv_obj_set_style_bg_color(body, UiTheme::kPaper, 0);
     lv_obj_set_style_bg_opa(body, LV_OPA_COVER, 0);
     // Padding chặt để fit dashboard vào viewport không scroll.
-    lv_obj_set_style_pad_hor(body, UiTheme::kMargin, 0);
+    // Design 00/01-home render 684px dùng lề ~28-30px (16px CSS @390).
+    // kMargin = UiSx(28) = 40 quá rộng → button/nội dung bị bó hẹp.
+    lv_obj_set_style_pad_hor(body, UiSx(20), 0);
     lv_obj_set_style_pad_top(body, UiSy(6), 0);
     lv_obj_set_style_pad_bottom(body, UiSy(6), 0);
     lv_obj_set_style_pad_row(body, UiSy(8), 0);
@@ -311,20 +410,27 @@ lv_obj_t* HomeScreen::Create() {
                                   LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
             lv_obj_set_style_pad_top(mid, UiSy(4), 0);      // compact (design py-2)
             lv_obj_set_style_pad_bottom(mid, UiSy(4), 0);
-            lv_obj_set_style_pad_left(mid, UiSx(4), 0);     // px-1
-            lv_obj_set_style_pad_right(mid, UiSx(4), 0);
+            lv_obj_set_style_pad_left(mid, 0, 0);           // bỏ pad ngang (card đã có kCardPad)
+            lv_obj_set_style_pad_right(mid, 0, 0);
             lv_obj_set_style_pad_row(mid, UiSy(4), 0);      // compact (design gap-1.5)
             lv_obj_clear_flag(mid, LV_OBJ_FLAG_SCROLLABLE);
 
-            // Circle 44 design (design 56 quá cao trên 684×1216 → thu cho cân).
+            // Container hình vuông bo góc nhẹ, nền xám mờ — khít kích thước icon.
+            // Icon Material Symbols dạng "outlined" thật có bbox ~28×20 ở 30px
+            // → khi scale 2x (design 60), visible ~56×40 device. Container 60×60
+            // design tạo vùng "đệm" vừa vặn cho icon, không dư khoảng trống.
+            const int kCircleDesign = 60;
+            const int kCircleRadius  = 10;   // bo góc nhẹ
+            // Icon scale 2x source 30px → design 60. Visible ~56×40 device,
+            // vừa khít container 60×60 design (~85×85 device).
+            const int kCircleIconDesign = 60;
             lv_obj_t* circle = lv_obj_create(mid);
             lv_obj_remove_style_all(circle);
-            lv_obj_set_size(circle, UiSx(44), UiSx(44));
-            lv_obj_set_style_radius(circle, LV_RADIUS_CIRCLE, 0);
-            lv_obj_set_style_border_color(circle, UiTheme::kInk, 0);
-            lv_obj_set_style_border_width(circle, UiTheme::kBorder, 0);
-            lv_obj_set_style_bg_color(circle, UiTheme::kPaper, 0);
-            lv_obj_set_style_bg_opa(circle, LV_OPA_COVER, 0);
+            lv_obj_set_size(circle, UiSx(kCircleDesign), UiSx(kCircleDesign));
+            lv_obj_set_style_radius(circle, kCircleRadius, 0);
+            // Nền xám mờ: simulator 32-bit thấy xám nhẹ, device 1-bit sẽ dither.
+            lv_obj_set_style_bg_color(circle, lv_color_make(0xD0, 0xD0, 0xD0), 0);
+            lv_obj_set_style_bg_opa(circle, LV_OPA_30, 0);
             lv_obj_set_style_pad_all(circle, 0, 0);
             lv_obj_clear_flag(circle, static_cast<lv_obj_flag_t>(
                 LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE));
@@ -333,7 +439,26 @@ lv_obj_t* HomeScreen::Create() {
                 lv_label_set_text(mi, MATERIAL_SYMBOL_MENU_BOOK);
                 lv_obj_set_style_text_font(mi, UiTheme::IconFont(), 0);
                 lv_obj_set_style_text_color(mi, UiTheme::kInk, 0);
-                UiTheme::SetIconScale(mi, 34);  // design text-[28px] → compact 34
+                lv_obj_set_style_pad_all(mi, 0, 0);
+                lv_obj_set_style_margin_all(mi, 0, 0);
+                // SetIconScale cap 256 nên gọi transform_scale trực tiếp để scale UP.
+                const int target_scale = (kCircleIconDesign * 256 + 30 / 2) / 30;
+                lv_obj_set_style_transform_scale(mi,
+                    static_cast<uint32_t>(target_scale), 0);
+                // Widget size = base box (adv=30 × line_h=24). lv_obj_center đặt
+                // widget gốc tại container center; pivot = widget center → scale
+                // mở rộng visual đối xứng = căn giữa icon trong container.
+                const lv_font_t* ifont = UiTheme::IconFont();
+                const lv_coord_t lh = ifont ? lv_font_get_line_height(ifont) : 24;
+                const lv_coord_t base_w = 30;
+                lv_obj_set_size(mi, base_w, lh);
+                // Glyph menu_book visible y=5..25 trong line 24 (mid=15), widget
+                // center y=12 → lệch 3px (sau scale 2x = 6px). translate_y trong
+                // LVGL được apply TRƯỚC transform_scale → giá trị bù phải là 6
+                // (= 3px lệch × scale 2x) để visual căn giữa sau scale.
+                lv_obj_set_style_transform_pivot_x(mi, base_w / 2, 0);
+                lv_obj_set_style_transform_pivot_y(mi, lh / 2, 0);
+                lv_obj_set_style_translate_y(mi, 12, 0);
                 lv_obj_center(mi);
             }
 
@@ -358,11 +483,14 @@ lv_obj_t* HomeScreen::Create() {
             lv_obj_set_width(p, lv_pct(100));
             lv_label_set_long_mode(p, LV_LABEL_LONG_WRAP);
 
-            // --- Button full-width 44px: [local_library] Khám phá Thư viện [→] ---
+            // --- Button full-width: [local_library] Khám phá Thư viện [→] ---
+            // Khách面目. Design dùng h-11 = 44 design (~67 device) để dư không gian
+            // dọc; ở 684×1216 dùng UiSy(52) (~79 device) cho icon 34 + label 30@4
+            // và bỏ bớt độ "mảnh" cảm nhận được.
             lv_obj_t* btn = lv_button_create(card);
             lv_obj_remove_style_all(btn);
             lv_obj_set_width(btn, lv_pct(100));
-            lv_obj_set_height(btn, UiSy(40));  // compact (design h-11 = 44)
+            lv_obj_set_height(btn, UiSy(52));
             lv_obj_set_style_radius(btn, UiTheme::kRadius, 0);
             lv_obj_set_style_border_color(btn, UiTheme::kInk, 0);
             lv_obj_set_style_border_width(btn, UiTheme::kBorder, 0);
@@ -372,7 +500,7 @@ lv_obj_t* HomeScreen::Create() {
                 lv_obj_set_style_bg_opa(btn, LV_OPA_COVER, st);
             }
             lv_obj_set_style_pad_all(btn, 0, 0);
-            lv_obj_set_style_pad_column(btn, UiSx(8), 0);  // gap-space-sm
+            lv_obj_set_style_pad_column(btn, UiSx(12), 0);  // design gap-space-md
             lv_obj_set_flex_flow(btn, LV_FLEX_FLOW_ROW);
             lv_obj_set_flex_align(btn, LV_FLEX_ALIGN_CENTER,
                                   LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
@@ -384,12 +512,14 @@ lv_obj_t* HomeScreen::Create() {
                 lv_obj_set_style_text_color(bi, UiTheme::kInk, 0);
                 lv_obj_set_style_pad_all(bi, 0, 0);
                 lv_obj_set_style_margin_all(bi, 0, 0);
-                UiTheme::SetIconScale(bi, 28);  // design text-[20px]
-                lv_obj_set_style_translate_y(bi, 13, 0);
+                UiTheme::SetIconScale(bi, 34);  // design text-[24px]
+                // Row cross=CENTER: tỉ lệ box icon (line 24) / text (30@4 line 43)
+                // ổn định khi bump size; giữ translate ≈ 7 như đã duyệt ở scale 28.
+                lv_obj_set_style_translate_y(bi, 7, 0);
 
                 lv_obj_t* bl = lv_label_create(btn);
                 lv_label_set_text(bl, "Khám phá Thư viện");
-                lv_obj_set_style_text_font(bl, UiTheme::Font(15, UiTheme::Weight::kSemiBold), 0);
+                lv_obj_set_style_text_font(bl, UiTheme::Font(17, UiTheme::Weight::kSemiBold), 0);
                 lv_obj_set_style_text_color(bl, UiTheme::kInk, 0);
                 lv_obj_set_style_pad_all(bl, 0, 0);
                 lv_obj_set_style_margin_all(bl, 0, 0);
@@ -400,32 +530,211 @@ lv_obj_t* HomeScreen::Create() {
                 lv_obj_set_style_text_color(ai, UiTheme::kInk, 0);
                 lv_obj_set_style_pad_all(ai, 0, 0);
                 lv_obj_set_style_margin_all(ai, 0, 0);
-                UiTheme::SetIconScale(ai, 26);  // design text-[18px]
-                lv_obj_set_style_translate_y(ai, 11, 0);
+                // arrow_forward design text-[20px] (nhỏ hơn local_library 24).
+                UiTheme::SetIconScale(ai, 30);
+                lv_obj_set_style_translate_y(ai, 7, 0);
             }
             lv_obj_add_event_cb(btn, OpenLibrary, LV_EVENT_CLICKED, nullptr);
         } else {
-            // --- Non-empty: title + progress + nút đọc tiếp ---
-            lv_obj_t* title = lv_label_create(card);
-            lv_label_set_text(title, BookDisplayTitle(latest).c_str());
+            // --- Non-empty: cover + info theo design 01-home/code.html ---
+            //   row: [cover 56×80] | title / thời gian đã đọc
+            //   progress: "Tiến độ đọc" ... "23%" + bar
+            //   button: [auto_stories] [ Đọc tiếp ngay ] [arrow_forward]
+            const std::string title_text = BookDisplayTitle(latest);
+            const std::string cover_title = ToUpperVi(title_text);
+
+            lv_obj_t* row = lv_obj_create(card);
+            lv_obj_remove_style_all(row);
+            lv_obj_set_width(row, lv_pct(100));
+            lv_obj_set_height(row, LV_SIZE_CONTENT);
+            lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
+            lv_obj_set_flex_align(row, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER,
+                                  LV_FLEX_ALIGN_CENTER);
+            lv_obj_set_style_pad_all(row, 0, 0);
+            lv_obj_set_style_pad_column(row, UiSx(12), 0);  // design gap-space-md
+            lv_obj_clear_flag(row, LV_OBJ_FLAG_SCROLLABLE);
+
+            // --- Cover: khung dọc, title uppercase 2 dòng, đáy format + menu_book ---
+            lv_obj_t* cover = lv_obj_create(row);
+            lv_obj_remove_style_all(cover);
+            lv_obj_set_size(cover, UiSx(56), UiSy(80));   // design w-14 h-20
+            lv_obj_set_style_radius(cover, UiSx(8), 0);   // rounded-lg
+            lv_obj_set_style_border_color(cover, UiTheme::kInk, 0);
+            lv_obj_set_style_border_width(cover, UiTheme::kBorder, 0);
+            lv_obj_set_style_bg_color(cover, UiTheme::kPaper, 0);
+            lv_obj_set_style_bg_opa(cover, LV_OPA_COVER, 0);
+            lv_obj_set_style_pad_all(cover, UiSx(5), 0);  // p-1.5 (gọn cho 1-bit)
+            lv_obj_set_flex_flow(cover, LV_FLEX_FLOW_COLUMN);
+            lv_obj_set_flex_align(cover, LV_FLEX_ALIGN_SPACE_BETWEEN,
+                                  LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+            lv_obj_clear_flag(cover, LV_OBJ_FLAG_SCROLLABLE);
+
+            // Title trong cover: 13px bold → 25@4; clamp 2 dòng như line-clamp-2.
+            // WRAP + height cố định: các dòng vượt quá bị clip ở đáy label.
+            const lv_font_t* cover_font = fontpack_lv_font_get(25, 4);
+            if (cover_font == nullptr) cover_font = UiTheme::Caption();
+            lv_obj_t* ct = lv_label_create(cover);
+            lv_label_set_text(ct, cover_title.c_str());
+            lv_obj_set_style_text_font(ct, cover_font, 0);
+            lv_obj_set_style_text_color(ct, UiTheme::kInk, 0);
+            lv_obj_set_width(ct, lv_pct(100));
+            lv_obj_set_height(ct, lv_font_get_line_height(cover_font) * 2);
+            lv_label_set_long_mode(ct, LV_LABEL_LONG_WRAP);
+            lv_obj_clear_flag(ct, LV_OBJ_FLAG_SCROLLABLE);
+
+            // Đáy cover: [EPUB] ......... [menu_book] + border-top.
+            lv_obj_t* cb = lv_obj_create(cover);
+            lv_obj_remove_style_all(cb);
+            lv_obj_set_width(cb, lv_pct(100));
+            lv_obj_set_height(cb, LV_SIZE_CONTENT);
+            lv_obj_set_flex_flow(cb, LV_FLEX_FLOW_ROW);
+            lv_obj_set_flex_align(cb, LV_FLEX_ALIGN_SPACE_BETWEEN,
+                                  LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+            lv_obj_set_style_pad_all(cb, 0, 0);
+            lv_obj_set_style_pad_top(cb, UiSy(3), 0);  // pt-1 (gọn: title 2 dòng vừa khung)
+            lv_obj_set_style_border_color(cb, UiTheme::kInk, 0);
+            lv_obj_set_style_border_side(cb, LV_BORDER_SIDE_TOP, 0);
+            lv_obj_set_style_border_width(cb, 1, 0);   // primary/40 → 1px (1-bit)
+            lv_obj_clear_flag(cb, LV_OBJ_FLAG_SCROLLABLE);
+
+            const lv_font_t* fmt_font = fontpack_lv_font_get(18, 2);
+            if (fmt_font == nullptr) fmt_font = UiTheme::Caption();
+            lv_obj_t* fmt = lv_label_create(cb);
+            lv_label_set_text(fmt, BookFormatLabel(reader::DetectFormatByPath(latest.c_str())));
+            lv_obj_set_style_text_font(fmt, fmt_font, 0);
+            lv_obj_set_style_text_color(fmt, UiTheme::kInk, 0);
+            lv_obj_set_style_pad_all(fmt, 0, 0);
+
+            lv_obj_t* mi = lv_label_create(cb);
+            lv_label_set_text(mi, MATERIAL_SYMBOL_MENU_BOOK);
+            lv_obj_set_style_text_font(mi, UiTheme::IconFont(), 0);
+            lv_obj_set_style_text_color(mi, UiTheme::kInk, 0);
+            lv_obj_set_style_pad_all(mi, 0, 0);
+            lv_obj_set_style_margin_all(mi, 0, 0);
+            UiTheme::SetIconScale(mi, 32);  // design text-[16px]
+            // Row cross=CENTER → phải bù chênh line_h: icon 24 vs text 18@2 26.
+            // Icon visible center ≈ 8.5, cap "E" center ≈ 14 → (24-26)/2 + 5.5 ≈ 5.
+            lv_obj_set_style_translate_y(mi, 5, 0);
+
+            // --- Info: title + thời gian đã đọc (design: title / author / page) ---
+            lv_obj_t* info = lv_obj_create(row);
+            lv_obj_remove_style_all(info);
+            lv_obj_set_flex_grow(info, 1);
+            lv_obj_set_height(info, LV_SIZE_CONTENT);
+            lv_obj_set_flex_flow(info, LV_FLEX_FLOW_COLUMN);
+            lv_obj_set_flex_align(info, LV_FLEX_ALIGN_CENTER,
+                                  LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+            lv_obj_set_style_pad_all(info, 0, 0);
+            lv_obj_set_style_pad_row(info, UiSy(2), 0);
+            lv_obj_clear_flag(info, LV_OBJ_FLAG_SCROLLABLE);
+
+            lv_obj_t* title = lv_label_create(info);
+            lv_label_set_text(title, title_text.c_str());
             lv_obj_set_style_text_font(title, UiTheme::Heading(), 0);
+            lv_obj_set_style_text_color(title, UiTheme::kInk, 0);
             lv_obj_set_width(title, lv_pct(100));
-            lv_label_set_long_mode(title, LV_LABEL_LONG_WRAP);
+            lv_label_set_long_mode(title, LV_LABEL_LONG_DOT);
 
-            // Progress từ cache thay vì phải mở session.
-            int pct_x10 = Book_CachedProgressX10OrZero(latest.c_str());
-            int pct = (pct_x10 > 0) ? (pct_x10 / 10) : 0;
-            lv_obj_t* pbar = UiTheme::Progress(card, pct);
+            uint32_t read_sec = 0;
+            reader::BookSession::ProgressPeek peek;
+            if (reader::book_progress_cache::TryGet(latest.c_str(), peek)) {
+                read_sec = peek.reading_seconds;
+            }
+            // Home không có author/page count; dùng thời gian đọc thật thay vào.
+            std::string sub = (read_sec >= 60)
+                ? ("Đã đọc " + FormatMinutes(read_sec))
+                : std::string("Chưa có tiến độ");
+            lv_obj_t* subtitle = lv_label_create(info);
+            lv_label_set_text(subtitle, sub.c_str());
+            lv_obj_set_style_text_font(subtitle, UiTheme::Font(15), 0);
+            lv_obj_set_style_text_color(subtitle, UiTheme::kInk, 0);
+            lv_obj_set_width(subtitle, lv_pct(100));
+            lv_label_set_long_mode(subtitle, LV_LABEL_LONG_DOT);
+
+            // --- Progress block: "Tiến độ đọc" ... "23%" + bar ---
+            const int pct_x10 = Book_CachedProgressX10OrZero(latest.c_str());
+            const int pct = (pct_x10 > 0) ? (pct_x10 / 10) : 0;
+            lv_obj_t* pblock = lv_obj_create(card);
+            lv_obj_remove_style_all(pblock);
+            lv_obj_set_width(pblock, lv_pct(100));
+            lv_obj_set_height(pblock, LV_SIZE_CONTENT);
+            lv_obj_set_flex_flow(pblock, LV_FLEX_FLOW_COLUMN);
+            lv_obj_set_flex_align(pblock, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START,
+                                  LV_FLEX_ALIGN_START);
+            lv_obj_set_style_pad_all(pblock, 0, 0);
+            lv_obj_set_style_pad_row(pblock, UiSy(4), 0);  // design mb-1.5
+            lv_obj_clear_flag(pblock, LV_OBJ_FLAG_SCROLLABLE);
+            {
+                lv_obj_t* prow = lv_obj_create(pblock);
+                lv_obj_remove_style_all(prow);
+                lv_obj_set_width(prow, lv_pct(100));
+                lv_obj_set_height(prow, LV_SIZE_CONTENT);
+                lv_obj_set_flex_flow(prow, LV_FLEX_FLOW_ROW);
+                lv_obj_set_flex_align(prow, LV_FLEX_ALIGN_SPACE_BETWEEN,
+                                      LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+                lv_obj_set_style_pad_all(prow, 0, 0);
+                lv_obj_clear_flag(prow, LV_OBJ_FLAG_SCROLLABLE);
+
+                lv_obj_t* pl = lv_label_create(prow);
+                lv_label_set_text(pl, "Tiến độ đọc");
+                lv_obj_set_style_text_font(pl, UiTheme::Label(), 0);
+                lv_obj_set_style_text_color(pl, UiTheme::kInk, 0);
+
+                char pbuf[16];
+                snprintf(pbuf, sizeof(pbuf), "%d%%", pct);
+                lv_obj_t* pv = lv_label_create(prow);
+                lv_label_set_text(pv, pbuf);
+                lv_obj_set_style_text_font(pv, UiTheme::Font(15, UiTheme::Weight::kSemiBold), 0);
+                lv_obj_set_style_text_color(pv, UiTheme::kInk, 0);
+            }
+            lv_obj_t* pbar = UiTheme::Progress(pblock, pct);
             lv_obj_set_width(pbar, lv_pct(100));
-            lv_obj_t* meta = lv_label_create(card);
-            char buf[32];
-            snprintf(buf, sizeof(buf), "Đã đọc %d%%", pct);
-            lv_label_set_text(meta, buf);
-            lv_obj_set_style_text_font(meta, UiTheme::Caption(), 0);
-            lv_obj_set_width(meta, lv_pct(100));
 
-            lv_obj_t* btn = UiTheme::InkButton(card, "Đọc tiếp ngay", /*primary=*/false);
+            // --- Button: [auto_stories] [ Đọc tiếp ngay ] [arrow_forward] ---
+            lv_obj_t* btn = lv_button_create(card);
+            lv_obj_remove_style_all(btn);
             lv_obj_set_width(btn, lv_pct(100));
+            lv_obj_set_height(btn, UiSy(52));  // đồng bộ với nút Khám phá Thư viện
+            lv_obj_set_style_radius(btn, UiTheme::kRadius, 0);
+            lv_obj_set_style_border_color(btn, UiTheme::kInk, 0);
+            lv_obj_set_style_border_width(btn, UiTheme::kBorder, 0);
+            for (lv_state_t st : {LV_STATE_DEFAULT, LV_STATE_PRESSED,
+                                  LV_STATE_FOCUSED, LV_STATE_CHECKED}) {
+                lv_obj_set_style_bg_color(btn, UiTheme::kPaper, st);
+                lv_obj_set_style_bg_opa(btn, LV_OPA_COVER, st);
+            }
+            lv_obj_set_style_pad_all(btn, 0, 0);
+            lv_obj_set_style_pad_column(btn, UiSx(12), 0);
+            lv_obj_set_flex_flow(btn, LV_FLEX_FLOW_ROW);
+            lv_obj_set_flex_align(btn, LV_FLEX_ALIGN_CENTER,
+                                  LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+            lv_obj_clear_flag(btn, LV_OBJ_FLAG_SCROLLABLE);
+            {
+                lv_obj_t* bi = lv_label_create(btn);
+                lv_label_set_text(bi, MATERIAL_SYMBOL_AUTO_STORIES);
+                lv_obj_set_style_text_font(bi, UiTheme::IconFont(), 0);
+                lv_obj_set_style_text_color(bi, UiTheme::kInk, 0);
+                lv_obj_set_style_pad_all(bi, 0, 0);
+                lv_obj_set_style_margin_all(bi, 0, 0);
+                UiTheme::SetIconScale(bi, 34);  // design text-[24px]
+                lv_obj_set_style_translate_y(bi, 7, 0);
+
+                lv_obj_t* bl = lv_label_create(btn);
+                lv_label_set_text(bl, "[ Đọc tiếp ngay ]");
+                lv_obj_set_style_text_font(bl, UiTheme::Font(17, UiTheme::Weight::kSemiBold), 0);
+                lv_obj_set_style_text_color(bl, UiTheme::kInk, 0);
+                lv_obj_set_style_pad_all(bl, 0, 0);
+                lv_obj_set_style_margin_all(bl, 0, 0);
+
+                lv_obj_t* ai = lv_label_create(btn);
+                lv_label_set_text(ai, MATERIAL_SYMBOL_ARROW_FORWARD);
+                lv_obj_set_style_text_font(ai, UiTheme::IconFont(), 0);
+                lv_obj_set_style_text_color(ai, UiTheme::kInk, 0);
+                lv_obj_set_style_pad_all(ai, 0, 0);
+                lv_obj_set_style_margin_all(ai, 0, 0);
+                UiTheme::SetIconScale(ai, 30);  // design text-[20px]
+                lv_obj_set_style_translate_y(ai, 7, 0);
+            }
             lv_obj_add_event_cb(btn, ContinueReading, LV_EVENT_CLICKED, nullptr);
         }
     }
